@@ -17,7 +17,7 @@ on:
 
 jobs:
     validate:
-        uses: gamespice-platform/ci/.github/workflows/validate.yml@1f427d257382fc5e1944ceaf54c3074cc13f7731  # v1.4.2 plus the source-lock restore (validate/resolve-deps/package); back to @v1 once the tag moves
+        uses: gamespice-platform/ci/.github/workflows/validate.yml@ae5974bd12e6c7c6dba61177ca8462599ece6430  # v1.4.7: source-lock restore keeps git-tracked files (gs-cloud 88a1f86); back to @v1 once the tag moves
         with:
             suite-timeout: 900
         secrets:
@@ -25,7 +25,7 @@ jobs:
 
     release:
         needs: validate
-        uses: gamespice-platform/ci/.github/workflows/release.yml@1f427d257382fc5e1944ceaf54c3074cc13f7731  # v1.4.2 plus the source-lock restore (validate/resolve-deps/package); back to @v1 once the tag moves
+        uses: gamespice-platform/ci/.github/workflows/release.yml@ae5974bd12e6c7c6dba61177ca8462599ece6430  # v1.4.7: source-lock restore keeps git-tracked files (gs-cloud 88a1f86); back to @v1 once the tag moves
         permissions:
             contents: write
         with:
