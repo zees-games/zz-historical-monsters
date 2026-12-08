@@ -29,6 +29,24 @@ Six infected, mutated animals that hunt players down: a T-Rex, an allosaurus, a 
 | <a href="#infected-bear"><img src="https://raw.githubusercontent.com/zees-games/zz-historical-monsters/main/docs/img/bear_thumb.webp" width="160" alt="Infected Bear"></a> | [Infected Bear](#infected-bear) | Heavy bruiser | 1100 | 3 x 13 maul | Heavy |
 <!-- /gen_readme:summary -->
 
+## Download / Getting started
+
+This is a content pack for a GameSpice game, not a standalone download. Install [Godot 4.7](https://godotengine.org/download), then let [gs-bootstrap](https://github.com/gamespice-platform/bootstrap) clone the game and link this pack into it:
+
+```bash
+git clone https://github.com/gamespice-platform/bootstrap.git
+cd gs-bootstrap
+./bootstrap.sh
+```
+
+A ready-to-play bundle is not available yet; it is planned with the games' next release.
+
+## What's in it
+
+| What | Count | Which |
+| --- | --- | --- |
+| NPCs (`provides.json`) | 6 | Allosaurus, Cave Bear, Raptor, Thylacine, Tiger, Tyrannosaurus |
+
 ## Using it
 
 - Spawn menu: `addons/zz_historical_monsters/spawn_provider.gd` has a static `spawn_entries()`. Each entry's `spawn` is `{health, speed, damage, reach, body, boss?}`.
