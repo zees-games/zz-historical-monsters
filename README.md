@@ -228,3 +228,11 @@ Every shipped model is a modified build product of the sources in `art-src/base/
 | Raptor | Velociraptor (reuploaded and retextured) | seth the yutyrannus | CC BY 4.0 | [Sketchfab](https://sketchfab.com/3d-models/velociraptor-reuploaded-and-retextured-def52bae17f749b0b911a695fdb05218) |
 | Allosaurus | Allosaurus | seth the yutyrannus | CC BY 4.0 | [Sketchfab](https://sketchfab.com/3d-models/allosaurus-02e651e39fed47bbaec0aa0546f17fd3) |
 | Thylacine | wolf (a Tasmanian wolf, striped) | victory_mirosya | CC BY 4.0 | [Sketchfab](https://sketchfab.com/3d-models/wolf-c5c2c9b77df94d758e732237a7d98af0) |
+
+## Status: work in progress
+
+This repository is still a big work in progress and in active development. A lot already works, but it is not ready for general release or use yet: expect rough edges, crashes and breaking changes. No dates are promised.
+
+- Monsters are added progressively and quality keeps improving; see the quality note above.
+- It is meant for games built on GameSpice (see [gs-bootstrap](https://github.com/gamespice-platform/bootstrap)) and is one part of a very large codebase: many addons and many games, which is a big part of why things take time to finish and polish.
+- Report problems on the [issue tracker](https://github.com/zees-games/zz-historical-monsters/issues).
