@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e6v4bw63poah"
-path="res://.godot/imported/thylacine_thylacine_albedo.png-656c0f4efb16578a17ff9a9c56eda9e5.ctex"
+path.s3tc="res://.godot/imported/thylacine_thylacine_albedo.png-656c0f4efb16578a17ff9a9c56eda9e5.s3tc.ctex"
+path.etc2="res://.godot/imported/thylacine_thylacine_albedo.png-656c0f4efb16578a17ff9a9c56eda9e5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "4d9dcc7497cc2d08c081b6a79ed6014b"
+"md5": "aff39b5582915874df1ed54e21d86d8a"
 }
 
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/thylacine_thylacine_albedo.png"
-dest_files=["res://.godot/imported/thylacine_thylacine_albedo.png-656c0f4efb16578a17ff9a9c56eda9e5.ctex"]
+dest_files=["res://.godot/imported/thylacine_thylacine_albedo.png-656c0f4efb16578a17ff9a9c56eda9e5.s3tc.ctex", "res://.godot/imported/thylacine_thylacine_albedo.png-656c0f4efb16578a17ff9a9c56eda9e5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

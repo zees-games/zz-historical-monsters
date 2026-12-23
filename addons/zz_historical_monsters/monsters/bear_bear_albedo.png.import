@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqebalf2s0ve6"
-path="res://.godot/imported/bear_bear_albedo.png-c4db390b8cee4d2de8f20aea48ecad24.ctex"
+path.s3tc="res://.godot/imported/bear_bear_albedo.png-c4db390b8cee4d2de8f20aea48ecad24.s3tc.ctex"
+path.etc2="res://.godot/imported/bear_bear_albedo.png-c4db390b8cee4d2de8f20aea48ecad24.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9f23384dcd3c0f8c294e3ea7407a65f3"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/bear_bear_albedo.png"
-dest_files=["res://.godot/imported/bear_bear_albedo.png-c4db390b8cee4d2de8f20aea48ecad24.ctex"]
+dest_files=["res://.godot/imported/bear_bear_albedo.png-c4db390b8cee4d2de8f20aea48ecad24.s3tc.ctex", "res://.godot/imported/bear_bear_albedo.png-c4db390b8cee4d2de8f20aea48ecad24.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

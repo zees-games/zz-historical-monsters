@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqc21h8ereiie"
-path="res://.godot/imported/raptor_raptor_albedo.png-df0f21a183aa79eccc2d6440defb002a.ctex"
+path.s3tc="res://.godot/imported/raptor_raptor_albedo.png-df0f21a183aa79eccc2d6440defb002a.s3tc.ctex"
+path.etc2="res://.godot/imported/raptor_raptor_albedo.png-df0f21a183aa79eccc2d6440defb002a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f5f9220f56acd284fe89de2eee6169aa"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/raptor_raptor_albedo.png"
-dest_files=["res://.godot/imported/raptor_raptor_albedo.png-df0f21a183aa79eccc2d6440defb002a.ctex"]
+dest_files=["res://.godot/imported/raptor_raptor_albedo.png-df0f21a183aa79eccc2d6440defb002a.s3tc.ctex", "res://.godot/imported/raptor_raptor_albedo.png-df0f21a183aa79eccc2d6440defb002a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

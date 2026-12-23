@@ -6,4 +6,6 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tool="${GS_BOOTSTRAP:-$HERE/../gs-bootstrap}/tools/fetch_lock.sh"
 [ -x "$tool" ] || { echo "fetch-source: gs-bootstrap is not beside this checkout; clone it or set GS_BOOTSTRAP" >&2; exit 2; }
-exec "$tool" "$HERE/source.lock.json" --root "$HERE" "$@"
+"$tool" "$HERE/source.lock.json" --root "$HERE" "$@"
+# The source pack carries its own .import files; put the tracked (VRAM-compressed) ones back.
+git -C "$HERE" checkout -q -- ':(glob)addons/zz_historical_monsters/**/*.png.import'

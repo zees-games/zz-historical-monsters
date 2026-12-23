@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bl7ccmotx5t8n"
-path="res://.godot/imported/trex_trex_albedo.png-960df42d21f1ffc4310594ed0aef1d79.ctex"
+path.s3tc="res://.godot/imported/trex_trex_albedo.png-960df42d21f1ffc4310594ed0aef1d79.s3tc.ctex"
+path.etc2="res://.godot/imported/trex_trex_albedo.png-960df42d21f1ffc4310594ed0aef1d79.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a08064a7637d12ea553b34570be5d9d7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/trex_trex_albedo.png"
-dest_files=["res://.godot/imported/trex_trex_albedo.png-960df42d21f1ffc4310594ed0aef1d79.ctex"]
+dest_files=["res://.godot/imported/trex_trex_albedo.png-960df42d21f1ffc4310594ed0aef1d79.s3tc.ctex", "res://.godot/imported/trex_trex_albedo.png-960df42d21f1ffc4310594ed0aef1d79.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

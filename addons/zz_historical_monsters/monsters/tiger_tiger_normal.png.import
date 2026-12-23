@@ -3,28 +3,30 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4y043qbrlsk"
-path="res://.godot/imported/tiger_tiger_normal.png-8ee95e4b3f4af7c0fb89dd730fc99921.ctex"
+path.s3tc="res://.godot/imported/tiger_tiger_normal.png-8ee95e4b3f4af7c0fb89dd730fc99921.s3tc.ctex"
+path.etc2="res://.godot/imported/tiger_tiger_normal.png-8ee95e4b3f4af7c0fb89dd730fc99921.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "b2d36eda8c4bde80b8435c2004e90534"
+"md5": "2877fc0d0dee830ba5c2c647e803c84a"
 }
 
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/tiger_tiger_normal.png"
-dest_files=["res://.godot/imported/tiger_tiger_normal.png-8ee95e4b3f4af7c0fb89dd730fc99921.ctex"]
+dest_files=["res://.godot/imported/tiger_tiger_normal.png-8ee95e4b3f4af7c0fb89dd730fc99921.s3tc.ctex", "res://.godot/imported/tiger_tiger_normal.png-8ee95e4b3f4af7c0fb89dd730fc99921.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

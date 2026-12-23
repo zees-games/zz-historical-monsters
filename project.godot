@@ -19,8 +19,17 @@ window/stretch/mode="canvas_items"
 
 enabled=PackedStringArray("res://addons/zz_historical_monsters/plugin.cfg")
 
+[importer_defaults]
+
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true,
+"detect_3d/compress_to": 0
+}
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=1
+textures/vram_compression/import_etc2_astc=true

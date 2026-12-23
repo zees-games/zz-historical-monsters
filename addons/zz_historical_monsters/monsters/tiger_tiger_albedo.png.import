@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xqkn5yvdhoe8"
-path="res://.godot/imported/tiger_tiger_albedo.png-de78d45066bce94b2916280f494c6ffa.ctex"
+path.s3tc="res://.godot/imported/tiger_tiger_albedo.png-de78d45066bce94b2916280f494c6ffa.s3tc.ctex"
+path.etc2="res://.godot/imported/tiger_tiger_albedo.png-de78d45066bce94b2916280f494c6ffa.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "66f72969ba2f2bdb0bd2eab128d2b299"
+"md5": "3c811fc63d2012e75a2e870a0ee3e118"
 }
 
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/tiger_tiger_albedo.png"
-dest_files=["res://.godot/imported/tiger_tiger_albedo.png-de78d45066bce94b2916280f494c6ffa.ctex"]
+dest_files=["res://.godot/imported/tiger_tiger_albedo.png-de78d45066bce94b2916280f494c6ffa.s3tc.ctex", "res://.godot/imported/tiger_tiger_albedo.png-de78d45066bce94b2916280f494c6ffa.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

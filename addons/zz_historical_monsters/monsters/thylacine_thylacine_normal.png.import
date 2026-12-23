@@ -3,28 +3,30 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6savfae8vedt"
-path="res://.godot/imported/thylacine_thylacine_normal.png-de0d3f38f743968f6da9e5c723af382f.ctex"
+path.s3tc="res://.godot/imported/thylacine_thylacine_normal.png-de0d3f38f743968f6da9e5c723af382f.s3tc.ctex"
+path.etc2="res://.godot/imported/thylacine_thylacine_normal.png-de0d3f38f743968f6da9e5c723af382f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "2501935b921a18a1a98e1e840fc9ae8f"
+"md5": "52c416492c58e8e97a9bba7ac125577f"
 }
 
 [deps]
 
 source_file="res://addons/zz_historical_monsters/monsters/thylacine_thylacine_normal.png"
-dest_files=["res://.godot/imported/thylacine_thylacine_normal.png-de0d3f38f743968f6da9e5c723af382f.ctex"]
+dest_files=["res://.godot/imported/thylacine_thylacine_normal.png-de0d3f38f743968f6da9e5c723af382f.s3tc.ctex", "res://.godot/imported/thylacine_thylacine_normal.png-de0d3f38f743968f6da9e5c723af382f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
