@@ -12,7 +12,7 @@ const Host := preload("../addons/zz_historical_monsters/core/zhm_host.gd")
 const Runtime := preload("../addons/zz_historical_monsters/core/zhm_runtime.gd")
 const Provider := preload("../addons/zz_historical_monsters/spawn_provider.gd")
 
-const CHECKS := 170 + 36
+const CHECKS := 170 + 36 + 6
 const SECTIONS := 9
 const TRIS_MAX := 14000
 
@@ -563,4 +563,58 @@ func _test_provider() -> void:
 	var rex: Variant = (entries[0]["spawn_fn"] as Callable).call({"world": world, "at": Vector3(8, 0, 0), "player_id": &"u", "authoritative": true, "cfg_hint": {"count": 3}})
 	_check(rex is GSResult and rex.ok and rex.value == 1, "a T-Rex is capped at one per request", str(rex.value if rex is GSResult else rex))
 	_check(rt.spawner.world_count() == 3 and rt.describe()["monsters"] == 3, "and the runtime describes what it holds")
+	_test_feed()
 	_done()
+
+
+## The shared batched prey: the same candidates as [code]_candidates()[/code], from rows and from the group, and a
+## subclass's own list still wins.
+func _test_feed() -> void:
+	var rt := Runtime.new()
+	rt.self_ticking = false
+	_world.add_child(rt)
+	rt.candidates_source = func() -> Array: return [{"id": &"far", "position": Vector3(9, 0, 0), "loudness": 3},
+		{"id": "near", "position": Vector3(0, 0, -2)}, {"id": &"up", "position": Vector3(0, 5, -1)}]
+	rt.feed_candidates()
+	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 3,
+		"the batched prey is what the rows say", str(_listed(rt.spawner.candidates())))
+	var host := Host.new(rt.spawner)
+	var reached: Variant = host.zhm_targets_within(Vector3.ZERO, Vector3.FORWARD, 20.0, 3.5, -2.0)
+	_check(reached is Array and reached.map(func(h: Dictionary) -> String: return String(h["id"])) == ["near", "far"],
+		"an attack reaches the prey at its height, nearest first", str(reached))
+	reached = host.zhm_targets_within(Vector3.ZERO, Vector3.FORWARD, 20.0, 3.5, 0.5)
+	_check(reached is Array and reached.size() == 1 and String(reached[0]["id"]) == "near", "and with a cone only what is ahead", str(reached))
+	_check(OwnTargets.new(rt.spawner).zhm_targets_within(Vector3.ZERO, Vector3.FORWARD, 20.0, 3.5, -2.0) == null,
+		"a host with its own zhm_targets is asked instead")
+	rt.candidates_source = Callable()
+	var player := Node3D.new()
+	player.name = "Someone"
+	player.add_to_group(&"players")
+	_world.add_child(player)
+	player.global_position = Vector3(1, 2, 3)
+	rt.feed_candidates()
+	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 1,
+		"and what the players group says", str(_listed(rt.spawner.candidates())))
+	player.free()
+	rt.free()
+
+	var own := OwnPrey.new()
+	own.self_ticking = false
+	_world.add_child(own)
+	own.feed_candidates()
+	_check(own.spawner.candidates().size() == 1 and own.spawner.candidates()[0].id == &"mine", "a runtime with its own _candidates keeps it")
+	own.free()
+
+
+func _listed(list: Array) -> Array:
+	return list.map(func(c: Object) -> Array: return [StringName(c.id), c.position, StringName(c.faction), c.loudness])
+
+
+class OwnPrey extends Runtime:
+	func _candidates() -> Array:
+		return [GSNpcSenses.Candidate.new(&"mine", Vector3.ZERO, &"player", 12.0)]
+
+
+class OwnTargets extends Host:
+	func zhm_targets() -> Array:
+		return []

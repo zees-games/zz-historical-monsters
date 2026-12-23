@@ -75,10 +75,24 @@ func attach(existing: GSNpcSpawner, p_host: Object = null) -> int:
 func _physics_process(delta: float) -> void:
 	if not self_ticking or spawner == null or not authoritative:
 		return
-	spawner.set_candidates(_candidates())
+	feed_candidates()
 	spawner.tick(delta)
 
 
+## Gives the spawner this tick's prey: through gs-npc's batched [code]GSNpcPrey[/code] when it has one, else, or when a
+## subclass has its own [method _candidates], as that method's list.
+func feed_candidates() -> void:
+	var perception: Object = spawner.get(&"_perception")
+	var prey: Object = perception.get(&"prey") if perception != null else null
+	if prey == null or prey.call(&"replaced", self, ZhmRuntime, PackedStringArray(["_candidates"])):
+		spawner.set_candidates(_candidates())
+	elif candidates_source.is_valid():
+		prey.call(&"feed", candidates_source.call())
+	else:
+		prey.call(&"feed_group", get_tree(), &"players")
+
+
+## The same prey as one object each: the rule the batched path is held to, and the one to override.
 func _candidates() -> Array:
 	var out: Array = []
 	var list: Array = []

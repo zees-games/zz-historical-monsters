@@ -31,6 +31,16 @@ func zhm_targets() -> Array:
 	return out
 
 
+## Optional: the targets an attack reaches, nearest first, as `{id, position, d}`, answered in one call by gs-npc's
+## `GSNpcPrey`. Null (an older gs-npc, no spawner, or a subclass with its own [method zhm_targets]) means loop over those.
+func zhm_targets_within(from: Vector3, forward: Vector3, radius: float, height: float, cone: float) -> Variant:
+	var perception: Variant = director.get(&"_perception") if director != null else null
+	var prey: Variant = perception.get(&"prey") if perception is Object else null
+	if not (prey is Object) or prey.call(&"replaced", self, ZhmHost, PackedStringArray(["zhm_targets"])):
+		return null
+	return prey.call(&"targets_within", from, forward, radius, height, cone)
+
+
 func zhm_hit(npc: Object, victim: StringName, amount: float, kind: StringName, info: Dictionary) -> void:
 	var id: int = int(npc.get("instance_id")) if npc != null else 0
 	_record({"op": "hit", "npc": id, "victim": victim, "amount": amount, "kind": kind})

@@ -145,7 +145,7 @@ func _test_replication() -> void:
 	var seen_actions := {}
 	var server_actions := {}
 	for tick in range(1, 6 * TICK_RATE):
-		runtime.spawner.set_candidates(runtime._candidates())
+		runtime.feed_candidates()
 		runtime.spawner.tick(DT)
 		var act := int(npc.node.get(&"action"))
 		server_actions[act] = true

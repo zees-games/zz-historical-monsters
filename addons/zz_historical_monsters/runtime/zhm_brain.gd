@@ -8,6 +8,8 @@ const CHANNEL := "zhm.brain"
 const Pose := preload("../view/zhm_pose.gd")
 const Host := preload("../core/zhm_host.gd")
 const Config := preload("../core/zhm_config.gd")
+## How far above or below the monster an attack still reaches.
+const REACH_HEIGHT := 3.5
 
 var species: StringName = &""
 var cfg: Dictionary = {}
@@ -537,16 +539,20 @@ func _host() -> Object:
 ## in front of it by that dot-product floor.
 func _targets_within(radius: float, cone: float = -2.0) -> Array:
 	var h := _host()
-	var raw: Array = h.call(&"zhm_targets") if h != null and h.has_method(&"zhm_targets") else []
-	var out: Array = []
 	var me := npc.position()
 	var fwd := -(npc.node as Node3D).global_transform.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
+	if h != null and h.has_method(&"zhm_targets_within"):
+		var hits: Variant = h.call(&"zhm_targets_within", me, fwd, radius, REACH_HEIGHT, cone)
+		if hits is Array:
+			return hits
+	var raw: Array = h.call(&"zhm_targets") if h != null and h.has_method(&"zhm_targets") else []
+	var out: Array = []
 	for e in raw:
 		var pos: Vector3 = e["position"]
 		var d := _flat(me, pos)
-		if d > radius or absf(pos.y - me.y) > 3.5:
+		if d > radius or absf(pos.y - me.y) > REACH_HEIGHT:
 			continue
 		if cone > -1.5 and d > 0.5:
 			var dir := Vector3(pos.x - me.x, 0.0, pos.z - me.z).normalized()
