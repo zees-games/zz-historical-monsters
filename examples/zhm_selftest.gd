@@ -303,6 +303,9 @@ func _test_poses() -> void:
 				if not (is_finite(q.x) and is_finite(q.y) and is_finite(q.z) and is_finite(q.w)):
 					finite = false
 		_check(finite, "%s: stepping every clip leaves every bone finite" % sp)
+		var apart := _native_apart(v)
+		_check(apart.is_empty() or (apart == "no native" and _waived(&"GSSimCreaturePose")),
+			"%s: gs-sim poses every bone as the script does" % sp, apart)
 		v.queue_free()
 	_done()
 
@@ -610,6 +613,38 @@ func _test_feed() -> void:
 
 
 ## Only a build server may run without the library, and never when GS_SIM_REQUIRE_NATIVE=1 or --require-native asks.
+## Where the native pose and the script's part, or "" when every clip agrees.
+func _native_apart(v) -> String:
+	if not v.use_native(true):
+		return "no native"
+	for anim in Pose.Anim.values():
+		v.anim = anim
+		for i in 12:
+			v.use_native(true)
+			v.step(0.11)
+			var got := _pose_of(v)
+			v.use_native(false)
+			v.step(0.0)
+			var want := _pose_of(v)
+			for k in want.size():
+				if not got[k].is_equal_approx(want[k]):
+					return "%s step %d, part %d: %s, not %s" % [Pose.Anim.keys()[anim], i, k, got[k], want[k]]
+	v.use_native(true)
+	return ""
+
+
+## Every bone's rotation, then the pivot's basis and place, as vectors to compare.
+func _pose_of(v) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	for i in v.skeleton.get_bone_count():
+		var q: Quaternion = v.skeleton.get_bone_pose_rotation(i)
+		out.append(Vector4(q.x, q.y, q.z, q.w))
+	var pivot: Node3D = v.get_node("Pivot")
+	out.append(Vector4(pivot.rotation.x, pivot.rotation.y, pivot.rotation.z, 0.0))
+	out.append(Vector4(pivot.position.x, pivot.position.y, pivot.position.z, 0.0))
+	return out
+
+
 func _waived(native_class: StringName) -> bool:
 	if OS.get_environment("GS_SIM_REQUIRE_NATIVE") == "1" or "--require-native" in OS.get_cmdline_user_args():
 		return false
