@@ -1,0 +1,16 @@
+# gd-native-strict
+# Baselines only shrink: scripts/<gate> --update lowers or drops entries and refuses to add.
+addons/zz_historical_monsters/core/zhm_catalogue.gd::dir::unported_gdscript	1
+addons/zz_historical_monsters/core/zhm_config.gd::_merged::unported_gdscript	9
+addons/zz_historical_monsters/core/zhm_config.gd::archetype::unported_gdscript	1
+addons/zz_historical_monsters/core/zhm_config.gd::defaults::unported_gdscript	141
+addons/zz_historical_monsters/core/zhm_config.gd::species::unported_gdscript	3
+addons/zz_historical_monsters/view/zhm_pose.gd::_add::unported_gdscript	2
+addons/zz_historical_monsters/view/zhm_pose.gd::_bear::unported_gdscript	75
+addons/zz_historical_monsters/view/zhm_pose.gd::_cat::unported_gdscript	80
+addons/zz_historical_monsters/view/zhm_pose.gd::_ease::unported_gdscript	2
+addons/zz_historical_monsters/view/zhm_pose.gd::_quad_legs::unported_gdscript	12
+addons/zz_historical_monsters/view/zhm_pose.gd::_trex::unported_gdscript	80
+addons/zz_historical_monsters/view/zhm_pose.gd::_twitch::unported_gdscript	1
+addons/zz_historical_monsters/view/zhm_pose.gd::pose::unported_gdscript	13
+addons/zz_historical_monsters/view/zhm_pose.gd::stride::unported_gdscript	11
