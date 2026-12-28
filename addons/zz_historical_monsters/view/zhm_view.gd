@@ -1,13 +1,14 @@
 extends Node3D
 
 ## Draws one monster: loads its skinned model and poses the skeleton from [member anim].
-## Under the headless display driver [method _process] does nothing (a server never renders); a suite
-## or screenshot calls [method step] by hand. No `class_name`: a mounted pack's globals do not register.
+## Posing is gs-sim's: a driver node steps it each frame where something is drawn (a server never renders);
+## a suite or screenshot calls [method step] by hand. No `class_name`: a mounted pack's globals do not register.
 
 const Pose := preload("zhm_pose.gd")
 const Config := preload("../core/zhm_config.gd")
-## gs-sim's native pose, reached by name: this pack runs without gs-sim, on the script pose.
+## gs-sim's native pose, reached by name.
 const NATIVE_POSE := &"GSSimCreaturePose"
+const DRIVER := &"GSSimCreatureDriver"
 ## The archetypes the native pose knows, in its own order.
 const NATIVE_ARCHETYPES: Array[StringName] = [&"trex", &"tiger", &"bear"]
 
@@ -16,33 +17,21 @@ var species: StringName = &"trex"
 ## The model, relative to the addon's root: `monsters/<species>.glb` by default.
 var model_path: String = ""
 ## What it looks like it is doing, a [enum ZhmPose.Anim] value.
-var anim: int = Pose.Anim.IDLE:
-	set(value):
-		if value != anim:
-			anim = value
-			_anim_t = 0.0
+var anim: int = Pose.Anim.IDLE
 ## Which side of a combo, for clips that alternate.
 var variant: int = 0
 ## Horizontal speed, m/s, for the gait.
 var speed: float = 0.0
 ## Set by a suite or a screenshot that steps the view itself.
 var manual: bool = false
-## Seconds since the clip began. Reset when [member anim] changes.
-var _anim_t: float = 0.0
 
 var skeleton: Skeleton3D = null
 var _model: Node = null
 var _pivot: Node3D = null
 var _bones: Dictionary = {}
-var _order: Array[int] = []
-var _rest_local: Array[Transform3D] = []
-var _rest_global_basis: Array[Basis] = []
-var _phase: float = 0.0
-var _clock: float = 0.0
 var _body_height: float = 2.0
 var _body_length: float = 3.0
-var _dead_fall: float = 0.0
-## The native pose bound to [member skeleton], or null for the script one.
+## The native pose bound to [member skeleton], or null when there is none.
 var _native: Object = null
 
 
@@ -70,6 +59,15 @@ func _ready() -> void:
 	var aabb := _aabb_of(model)
 	_body_height = aabb.size.y
 	_body_length = aabb.size.z
+	if _native == null:
+		return
+	_native.call(&"stand", _pivot, Pose.stride(species), _body_height, _body_length)
+	if DisplayServer.get_name() == "headless":
+		return
+	var driver: Node = ClassDB.instantiate(DRIVER)
+	driver.name = "Driver"
+	add_child(driver)
+	driver.call(&"drive", self, _native)
 
 
 func _default_model() -> String:
@@ -182,53 +180,22 @@ func _aabb_of(n: Node) -> AABB:
 
 
 func _index_bones() -> void:
-	var count := skeleton.get_bone_count()
-	_rest_local.resize(count)
-	_rest_global_basis.resize(count)
-	for i in count:
-		_bones[StringName(skeleton.get_bone_name(i))] = i
-		_rest_local[i] = skeleton.get_bone_rest(i)
-		_rest_global_basis[i] = skeleton.get_bone_global_rest(i).basis
-
-	# Parents before children, whatever order the file wrote them in.
-	var depth: Array[int] = []
-	depth.resize(count)
-	for i in count:
-		var d := 0
-		var p := skeleton.get_bone_parent(i)
-		while p >= 0:
-			d += 1
-			p = skeleton.get_bone_parent(p)
-		depth[i] = d
-	var idx: Array[int] = []
-	for i in count:
-		idx.append(i)
-	idx.sort_custom(func(a: int, b: int) -> bool: return depth[a] < depth[b])
-	_order = idx
-	use_native(true)
-
-
-## Poses through gs-sim's native kernel, or through the script (the reference for it) when
-## [param on] is false. False when the native one is not there or does not know this animal.
-func use_native(on: bool) -> bool:
-	_native = null
-	if not on or skeleton == null or not ClassDB.class_exists(NATIVE_POSE):
-		return false
-	var archetype := NATIVE_ARCHETYPES.find(Config.archetype(species))
-	if archetype < 0:
-		return false
 	var names := PackedStringArray()
+	var locals: Array[Transform3D] = []
+	var globals: Array[Basis] = []
 	var inverses: Array[Basis] = []
-	for i in _rest_local.size():
-		names.append(skeleton.get_bone_name(i))
-		inverses.append(_rest_global_basis[i].inverse())
+	for i in skeleton.get_bone_count():
+		var bone := skeleton.get_bone_name(i)
+		var basis := skeleton.get_bone_global_rest(i).basis
+		_bones[StringName(bone)] = i
+		names.append(bone)
+		locals.append(skeleton.get_bone_rest(i))
+		globals.append(basis)
+		inverses.append(basis.inverse())
+	var archetype := NATIVE_ARCHETYPES.find(Config.archetype(species))
 	var native: Object = ClassDB.instantiate(NATIVE_POSE)
-	if native == null or not native.bind(
-		skeleton, archetype, names, _rest_local, _rest_global_basis, inverses
-	):
-		return false
-	_native = native
-	return true
+	if native != null and native.call(&"bind", skeleton, archetype, names, locals, globals, inverses):
+		_native = native
 
 
 ## Takes a limb off the drawn body ([GSNpcGibs.sever]); returns the joint in world space.
@@ -262,47 +229,10 @@ func bone_names() -> PackedStringArray:
 	return out
 
 
-func _process(delta: float) -> void:
-	if manual or DisplayServer.get_name() == "headless":
-		return
-	step(delta)
-
-
 ## Advances the clip and the gait by [param delta] and poses the skeleton.
 func step(delta: float) -> void:
-	_anim_t += delta
-	_clock += delta
-	_phase += speed * delta * Pose.stride(species)
-	apply(_clock)
-
-
-## Poses the skeleton for the current state, [param clock] seconds on a clock that never resets.
-func apply(clock: float) -> void:
-	if skeleton == null:
-		return
-
-	# The twitch in an idle runs on the monster's own clock, the clip on its own.
-	if _native != null and _native.apply(anim, _anim_t, _phase, speed, variant):
-		_place_pivot(_native.root(), _native.lift(), _native.lunge())
-		return
-
-	var pose := Pose.pose(species, anim, _anim_t, _phase, speed, variant)
-	for i in _order:
-		var rot: Vector3 = pose.get(StringName(skeleton.get_bone_name(i)), Vector3.ZERO)
-		var d := Basis.from_euler(Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z)), EULER_ORDER_YXZ)
-		var rg := _rest_global_basis[i]
-		# D is a rotation in the model's own axes; this is the same rotation in the bone's rest
-		# frame, so that with every parent at rest the bone's global basis is exactly D * rest.
-		var local := _rest_local[i].basis * (rg.inverse() * d * rg)
-		skeleton.set_bone_pose_rotation(i, local.get_rotation_quaternion())
-	_place_pivot(pose.get(&"_root", Vector3.ZERO), pose.get(&"_lift", 0.0), pose.get(&"_lunge", 0.0))
-
-
-## Turns the whole body by [param root] degrees; lift and lunge are shares of its height and length.
-func _place_pivot(root: Vector3, lift: float, lunge: float) -> void:
-	_pivot.rotation = Vector3(deg_to_rad(root.x), deg_to_rad(root.y), deg_to_rad(root.z))
-	# -Z is forward.
-	_pivot.position = Vector3(0.0, lift * _body_height, -lunge * _body_length)
+	if _native != null:
+		_native.call(&"step", anim, speed, variant, delta)
 
 
 func describe() -> Dictionary:
