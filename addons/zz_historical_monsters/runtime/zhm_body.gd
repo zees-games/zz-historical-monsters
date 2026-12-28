@@ -5,6 +5,7 @@ extends CharacterBody3D
 ## no model: only [member action], one integer, replicates, and a client's body picks the clip by it.
 
 const Pose := preload("../view/zhm_pose.gd")
+const GAIT := &"GSSimCreatureGait"
 const View := preload("../view/zhm_view.gd")
 
 ## A limb came off: `limb`, and `info` with `point`, `impulse`, `def`. The brain listens; a host may too.
@@ -27,8 +28,8 @@ var limb_mask: int = 0:
 		if limbs != null and value != limbs.call(&"mask"):
 			limbs.call(&"apply_mask", value)
 var _shape: CollisionShape3D = null
-var _last_pos: Vector3 = Vector3.ZERO
-var _speed: float = 0.0
+## gs-sim's gait node: measures the speed and tells the view what to draw, every physics tick.
+var _gait: Node = null
 
 
 ## Sizes the collider and, when something is drawn, loads the model. Called by the brain once.
@@ -66,36 +67,23 @@ func setup(p_species: StringName, body: Dictionary, limb_defs: Dictionary = {}) 
 	if limb_mask != 0:
 		limbs.call(&"apply_mask", limb_mask)
 
-	# A client's mirror is set up before it is in the tree, where global_position is an error.
-	_last_pos = global_position if is_inside_tree() else position
+	if _gait == null:
+		_gait = ClassDB.instantiate(GAIT)
+		_gait.name = "Gait"
+		add_child(_gait)
+		_gait.call(&"bind", self, view, 5.0, true)
+	else:
+		_gait.call(&"reset")
 
 
 func _ready() -> void:
-	_last_pos = global_position
-
-
-func _physics_process(delta: float) -> void:
-	if delta <= 0.0:
-		return
-	var moved := global_position - _last_pos
-	moved.y = 0.0
-	# Smoothed, so a one-frame hitch does not flick the gait.
-	_speed = lerpf(_speed, moved.length() / delta, clampf(delta * 8.0, 0.0, 1.0))
-	_last_pos = global_position
-
-	if view != null:
-		view.speed = _speed
-		view.variant = variant
-		view.anim = effective_anim()
+	if _gait != null:
+		_gait.call(&"reset")
 
 
 ## What to draw: the brain's action, else the gait for how fast it is going.
 func effective_anim() -> int:
-	if action >= 0:
-		return action
-	if _speed < 0.4:
-		return Pose.Anim.IDLE
-	return Pose.Anim.RUN if _speed > 5.0 else Pose.Anim.WALK
+	return _gait.call(&"playing", action) if _gait != null else maxi(action, Pose.Anim.IDLE)
 
 
 ## The seam for a game's shot code: hurts the limb at [param world_point]; returns the limb it took off, or
@@ -124,14 +112,14 @@ func attack_scale() -> float:
 
 
 func gait_speed() -> float:
-	return _speed
+	return _gait.call(&"speed") if _gait != null else 0.0
 
 
 func describe() -> Dictionary:
 	return {
 		"species": String(species),
 		"action": Pose.Anim.keys()[action] if action >= 0 else "gait",
-		"speed": snappedf(_speed, 0.1),
+		"speed": snappedf(gait_speed(), 0.1),
 		"drawn": view != null,
 		"limbs": limbs.call(&"describe") if limbs != null else {},
 	}
