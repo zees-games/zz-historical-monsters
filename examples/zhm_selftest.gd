@@ -120,7 +120,7 @@ func _test_config() -> void:
 func _test_catalogue() -> void:
 	_section("catalogue")
 	var cat := Catalogue.build(Config.load_config())
-	_check(cat.size() == Config.SPECIES.size(), "one definition per species", str(cat.size()))
+	_check(cat.kind_count() == Config.SPECIES.size(), "one definition per species", str(cat.kind_count()))
 	for sp in Config.SPECIES:
 		var def := cat.get_npc(Catalogue.id_of(sp))
 		_check(def != null and def.validate().ok, "%s validates" % sp)
@@ -134,7 +134,7 @@ func _test_catalogue() -> void:
 		_check(bones_ok, "%s has a model, and every limb names a bone it has" % sp)
 	_check(Catalogue.species_of(&"zhm_bear") == &"bear" and Catalogue.species_of(&"nope") == &"", "ids map back to species")
 	var spawner_cat := GSNpcCatalogue.new()
-	_check(Catalogue.add_to(spawner_cat) == Config.SPECIES.size() and spawner_cat.size() == Config.SPECIES.size(), "add_to puts every species in a host's own catalogue")
+	_check(Catalogue.add_to(spawner_cat) == Config.SPECIES.size() and spawner_cat.kind_count() == Config.SPECIES.size(), "add_to puts every species in a host's own catalogue")
 	_done()
 
 
