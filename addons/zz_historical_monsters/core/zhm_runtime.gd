@@ -79,16 +79,16 @@ func _physics_process(delta: float) -> void:
 	spawner.tick(delta)
 
 
-## Gives the spawner this tick's prey: through gs-npc's batched [code]GSNpcPrey[/code] when it has one, else, or when a
-## subclass has its own [method _candidates], as that method's list.
+## Gives the spawner this tick's prey: through gs-npc's batched [code]GSNpcPrey[/code], or, when a subclass
+## has its own [method _candidates], as that method's list. Without the library nothing is fed.
 func feed_candidates() -> void:
 	var perception: Object = spawner.get(&"_perception")
 	var prey: Object = perception.get(&"prey") if perception != null else null
-	if prey == null or prey.call(&"replaced", self, ZhmRuntime, PackedStringArray(["_candidates"])):
+	if prey != null and prey.call(&"replaced", self, ZhmRuntime, PackedStringArray(["_candidates"])):
 		spawner.set_candidates(_candidates())
-	elif candidates_source.is_valid():
+	elif prey != null and candidates_source.is_valid():
 		prey.call(&"feed", candidates_source.call())
-	else:
+	elif prey != null:
 		prey.call(&"feed_group", get_tree(), &"players")
 
 
