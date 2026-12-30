@@ -555,7 +555,7 @@ func _test_provider() -> void:
 	_done()
 
 
-## The shared batched prey: the same candidates as [code]_candidates()[/code], from rows and from the group, and a
+## The shared batched prey: the candidates the rows say, from rows and from the group, and a
 ## subclass's own list still wins.
 func _test_feed() -> void:
 	var rt := Runtime.new()
@@ -564,7 +564,9 @@ func _test_feed() -> void:
 	rt.candidates_source = func() -> Array: return [{"id": &"far", "position": Vector3(9, 0, 0), "loudness": 3},
 		{"id": "near", "position": Vector3(0, 0, -2)}, {"id": &"up", "position": Vector3(0, 5, -1)}]
 	rt.feed_candidates()
-	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 3,
+	var rows := [[&"far", Vector3(9, 0, 0), &"player", 3.0], [&"near", Vector3(0, 0, -2), &"player", 12.0],
+		[&"up", Vector3(0, 5, -1), &"player", 12.0]]
+	_check(_listed(rt.spawner.candidates()) == rows,
 		"the batched prey is what the rows say", str(_listed(rt.spawner.candidates())))
 	var host := Host.new(rt.spawner)
 	var reached: Variant = host.zhm_targets_within(Vector3.ZERO, Vector3.FORWARD, 20.0, 3.5, -2.0)
@@ -581,7 +583,7 @@ func _test_feed() -> void:
 	_world.add_child(player)
 	player.global_position = Vector3(1, 2, 3)
 	rt.feed_candidates()
-	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 1,
+	_check(_listed(rt.spawner.candidates()) == [[&"Someone", Vector3(1, 2, 3), &"player", 12.0]],
 		"and what the players group says", str(_listed(rt.spawner.candidates())))
 	var prey: Object = rt.spawner._perception.get(&"prey")
 	var fed: int = prey.get(&"native_fed") if prey != null else 0

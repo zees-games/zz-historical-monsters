@@ -22,6 +22,8 @@ var authoritative: bool = true:
 			spawner.authoritative = value
 ## Whether this node ticks the spawner itself. False when a game's own loop calls `spawner.tick`.
 var self_ticking: bool = true
+## gs-sim's `GSSimPackClock` (API 387): the tick, while [member self_ticking] is on.
+var _clock: Node = null
 
 
 ## The runtime under [param parent], created once: a second spawn menu entry finds the first.
@@ -40,6 +42,11 @@ static func find_or_create(parent: Node, p_config: Config = null) -> Node:
 func _ready() -> void:
 	if config == null:
 		config = Config.load_config()
+	if ClassDB.class_exists(&"GSSimPackClock"):
+		_clock = ClassDB.class_call_static(&"GSSimPackClock", &"of", self, GSNpcSenses.Candidate)
+		add_child(_clock)
+	else:
+		GSLog.error(CHANNEL, "gs-sim lacks GSSimPackClock (API 387): monsters do not tick", {})
 	if spawner == null:
 		spawner = GSNpcSpawner.new()
 		spawner.name = "Spawner"
@@ -72,39 +79,11 @@ func attach(existing: GSNpcSpawner, p_host: Object = null) -> int:
 	return added
 
 
-func _physics_process(delta: float) -> void:
-	if not self_ticking or spawner == null or not authoritative:
-		return
-	feed_candidates()
-	spawner.tick(delta)
-
-
-## Gives the spawner this tick's prey: through gs-npc's batched [code]GSNpcPrey[/code], or, when a subclass
-## has its own [method _candidates], as that method's list. Without the library nothing is fed.
+## Gives the spawner this tick's prey: [member candidates_source]'s rows, else the group `players`. A subclass with a
+## `_candidates() -> Array` of [GSNpcSenses.Candidate] is asked for that list instead.
 func feed_candidates() -> void:
-	var perception: Object = spawner.get(&"_perception")
-	var prey: Object = perception.get(&"prey") if perception != null else null
-	if prey != null and prey.call(&"replaced", self, ZhmRuntime, PackedStringArray(["_candidates"])):
-		spawner.set_candidates(_candidates())
-	elif prey != null and candidates_source.is_valid():
-		prey.call(&"feed", candidates_source.call())
-	elif prey != null:
-		prey.call(&"feed_group", get_tree(), &"players")
-
-
-## The same prey as one object each: the rule the batched path is held to, and the one to override.
-func _candidates() -> Array:
-	var out: Array = []
-	var list: Array = []
-	if candidates_source.is_valid():
-		list = candidates_source.call()
-	else:
-		for n in get_tree().get_nodes_in_group(&"players"):
-			if n is Node3D:
-				list.append({"id": StringName(n.name), "position": (n as Node3D).global_position})
-	for e in list:
-		out.append(GSNpcSenses.Candidate.new(e["id"], e["position"], e.get("faction", &"player"), float(e.get("loudness", 12.0))))
-	return out
+	if _clock != null:
+		_clock.call(&"feed")
 
 
 ## Spawns one monster, [param species] being `trex`, `tiger` or `bear`. Null when refused.
