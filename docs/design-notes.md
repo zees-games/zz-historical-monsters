@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Design notes
 
 Reasoning moved out of code comments so the scripts stay short. Each entry names the file it came from.

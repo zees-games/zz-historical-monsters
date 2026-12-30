@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Limb hook for every NPC
 
 Implemented 2026-10-22 in gs-npc (API level 5). This pack's copy was removed; it now drives the generic one.
