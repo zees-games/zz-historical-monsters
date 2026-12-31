@@ -206,7 +206,7 @@ A ready-to-play bundle is not available yet; it is planned with the games' next 
 
 ## Settings
 
-Every number is in `cfg/addons/zz_historical_monsters/<name>.yml`, one file per species (`trex`, `tiger`, `bear`, `raptor`, `allosaurus`, `thylacine`). A missing file or key falls back to the defaults in `core/zhm_config.gd`.
+Every number is in `cfg/addon/zz_historical_monsters/<name>.yml`, one file per species (`trex`, `tiger`, `bear`, `raptor`, `allosaurus`, `thylacine`). A missing file or key falls back to the defaults in `core/zhm_config.gd`.
 
 ## Shooting off limbs
 
