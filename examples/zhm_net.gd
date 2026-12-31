@@ -130,12 +130,12 @@ func _test_replication() -> void:
 	_client.spawner.register_factory(&"zhm_monster", _build)
 	_check(ok_setup, "both peers set up")
 
-	var made := _server.spawner.spawn(&"zhm_monster", 0, Transform3D.IDENTITY, 0)
+	var made: GSResult = _server.spawner.spawn(&"zhm_monster", 0, Transform3D.IDENTITY, 0)
 	var s_id: GSNetIdentity = made.value if made.ok else null
 	var s_beh: Node = s_id.behaviours[0] if s_id != null else null
 	s_beh.npc = npc
 	s_beh.body = npc.node
-	var c_made := _client.spawner.spawn_remote(&"zhm_monster", s_id.net_id, 0, Transform3D.IDENTITY, 0)
+	var c_made: GSResult = _client.spawner.spawn_remote(&"zhm_monster", s_id.net_id, 0, Transform3D.IDENTITY, 0)
 	var c_id: GSNetIdentity = c_made.value if c_made.ok else null
 	var c_beh: Node = c_id.behaviours[0] if c_id != null else null
 	c_beh.world = _client_world
@@ -152,7 +152,7 @@ func _test_replication() -> void:
 		_server.server_tick(tick)
 		for payload in _wire:
 			_client.clock.tick = tick
-			var _applied := _client.receive_snapshot(payload)
+			var _applied: GSResult = _client.receive_snapshot(payload)
 		_wire.clear()
 		for quarter in range(4):
 			_client.interpolate_frame(float(quarter) * 0.25)

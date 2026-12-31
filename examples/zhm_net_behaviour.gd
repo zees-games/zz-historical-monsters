@@ -24,7 +24,7 @@ var net_limbs: int = 0
 @warning_ignore("native_method_override")
 func _register_net_vars() -> void:
 	for spec in ZhmNetSync.specs():
-		var field := replicate(spec["property"], GSNetVar.Type[spec["type"]])
+		var field: GSNetVar = replicate(spec["property"], GSNetVar.Type[spec["type"]])
 		if int(spec["bits"]) > 0:
 			field.bits(int(spec["bits"]))
 		if bool(spec["interpolated"]):
