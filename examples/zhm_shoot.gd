@@ -122,7 +122,7 @@ func _test_head_shot() -> void:
 	_check(severed.size() == 1 and severed[0][0] == &"head", "the body announced it once")
 	_check(severed.size() == 1 and (severed[0][1]["point"] as Vector3).distance_to(head_at) < float(defs["head"]["radius"]) * 2.0 + 0.5,
 		"at the point the shot landed", str(severed[0][1].get("point") if severed.size() == 1 else "none"))
-	_check(bool(limbs.call(&"is_lethal")), "a head off is lethal to the host")
+	_check(GSSimZzHordeTick.limbs_lethal(limbs), "a head off is lethal to the host")
 	_check(int(limbs.call(&"mask")) == 1, "the mask is the head's bit", str(limbs.call(&"mask")))
 
 	# What crosses the wire is the mask under LIMB_BITS; a client mirror applies it and severs the same limb.
