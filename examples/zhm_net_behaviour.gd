@@ -21,6 +21,7 @@ var net_variant: int = 0
 var net_limbs: int = 0
 
 
+@warning_ignore("native_method_override")
 func _register_net_vars() -> void:
 	for spec in ZhmNetSync.specs():
 		var field := replicate(spec["property"], GSNetVar.Type[spec["type"]])
@@ -30,19 +31,23 @@ func _register_net_vars() -> void:
 			field.interpolated()
 
 
+@warning_ignore("native_method_override")
 func _net_simulate(_tick: int, _delta: float) -> void:
 	if identity != null and identity.is_authoritative:
 		ZhmNetSync.pull(npc, body, self)
 
 
+@warning_ignore("native_method_override")
 func _net_state_applied(_tick: int) -> void:
 	_draw()
 
 
+@warning_ignore("native_method_override")
 func _net_interpolated(_tick: int) -> void:
 	_draw()
 
 
+@warning_ignore("native_method_override")
 func _draw() -> void:
 	if identity != null and identity.is_authoritative:
 		return
