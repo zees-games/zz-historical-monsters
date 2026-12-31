@@ -76,8 +76,8 @@ func _add(state: GSNpcAiState) -> GSNpcAiState:
 
 func _action(id: StringName, anim: int, windup: float, recover: float, effect: Effect) -> void:
 	var state := GSNpcAiState.make(id, _on(&"tick_action").bind(effect, windup))
-	state.on_enter = _enter_action.bind(id, anim)
-	state.on_exit = _exit_action
+	state.on_enter = _on(&"enter_action").bind(id, anim)
+	state.on_exit = _on(&"exit_action")
 	state.after(windup + recover, &"hunt")
 	_add(state)
 
@@ -92,16 +92,16 @@ func _build_trex() -> void:
 	_action(&"roar", Pose.Anim.ROAR, _f(roar, "windup", 1.0), 1.0, Effect.ROAR)
 
 	var wind := GSNpcAiState.make(&"charge_wind", _on(&"tick_wind"))
-	wind.on_enter = _enter_charge_wind
+	wind.on_enter = _on(&"enter_wind").bind(true)
 	wind.after(_f(charge, "windup", 1.1), &"charge")
 	_add(wind)
 	var run := GSNpcAiState.make(&"charge", _on(&"tick_charge"))
-	run.on_enter = _enter_charge
-	run.on_exit = _exit_action
+	run.on_enter = _on(&"enter_charge")
+	run.on_exit = _on(&"exit_action")
 	run.after(_f(charge, "duration", 2.4), &"stagger")
 	_add(run)
 	var stagger := GSNpcAiState.make(&"stagger", _on(&"tick_halt_action").bind(Pose.Anim.STAGGER))
-	stagger.on_exit = _exit_action
+	stagger.on_exit = _on(&"exit_action")
 	stagger.after(_f(charge, "recover", 1.2), &"hunt")
 	_add(stagger)
 
@@ -120,16 +120,16 @@ func _build_tiger() -> void:
 	_action(&"claw", Pose.Anim.BITE, _f(claw, "windup", 0.25), 0.3, Effect.CLAW)
 
 	var wind := GSNpcAiState.make(&"pounce_wind", _on(&"tick_wind"))
-	wind.on_enter = _enter_pounce_wind
+	wind.on_enter = _on(&"enter_wind").bind(false)
 	wind.after(_f(pounce, "windup", 0.6), &"leap")
 	_add(wind)
 	var leap := GSNpcAiState.make(&"leap", _on(&"tick_leap"))
-	leap.on_enter = _enter_leap
-	leap.on_exit = _exit_action
+	leap.on_enter = _native.call(&"leap_entry", self)
+	leap.on_exit = _on(&"exit_action")
 	leap.after(3.0, &"land")
 	_add(leap)
 	var land := GSNpcAiState.make(&"land", _on(&"tick_halt_action").bind(Pose.Anim.LAND))
-	land.on_exit = _exit_action
+	land.on_exit = _on(&"exit_action")
 	land.after(_f(pounce, "recover", 0.7), &"hunt")
 	_add(land)
 
@@ -158,64 +158,12 @@ static func _f(d: Dictionary, key: String, fallback: float) -> float:
 	return float(v) if v is float or v is int else fallback
 
 
-func _enter_action(_c: GSNpcAiContext, id: StringName, anim: int) -> void:
-	_landed = false
-	_hit_victims.clear()
-	_native.call(&"begin")
-	_set_action(anim)
-	started[id] = int(started.get(id, 0)) + 1
-	halt()
-	_face_target()
-	GSLog.debug(CHANNEL, "monster begins an attack", {"species": String(species), "attack": String(id), "npc": npc.instance_id})
-
-
-func _exit_action(_c: GSNpcAiContext) -> void:
-	_set_action(-1)
-
-
 func _entered_at() -> float:
 	return context.now - machine.elapsed(context.now)
 
 
-func _enter_charge_wind(_c: GSNpcAiContext) -> void:
-	started[&"charge"] = int(started.get(&"charge", 0)) + 1
-	_cooldown[&"charge"] = context.now + _f(cfg.get("charge", {}), "cooldown", 13.0) + _f(cfg.get("charge", {}), "windup", 1.1)
-	_set_action(Pose.Anim.CHARGE_WIND)
-	halt()
-	GSLog.debug(CHANNEL, "monster begins an attack", {"species": String(species), "attack": "charge", "npc": npc.instance_id})
-
-
-func _enter_charge(_c: GSNpcAiContext) -> void:
-	_hit_victims.clear()
-	_locked_dir = _dir_to_target()
-	_set_action(Pose.Anim.CHARGE)
-
-
-func _enter_pounce_wind(_c: GSNpcAiContext) -> void:
-	started[&"pounce"] = int(started.get(&"pounce", 0)) + 1
-	_cooldown[&"pounce"] = context.now + _f(cfg.get("pounce", {}), "cooldown", 6.0)
-	_set_action(Pose.Anim.POUNCE_WIND)
-	halt()
-	GSLog.debug(CHANNEL, "monster begins an attack", {"species": String(species), "attack": "pounce", "npc": npc.instance_id})
-
-
-func _enter_leap(_c: GSNpcAiContext) -> void:
-	var p: Dictionary = cfg.get("pounce", {})
-	_hit_victims.clear()
-	_landed = false
-	var to := target_position(npc.position())
-	_locked_target = to
-	var flat := Vector3(to.x - npc.position().x, 0.0, to.z - npc.position().z)
-	_locked_dir = flat.normalized() if flat.length() > 0.01 else -npc.node.global_transform.basis.z
-	# Aim to land at the target at the leap's own speed: flight time is distance over speed, and
-	# the vertical launch is what makes that flight take that long under gravity.
-	var speed := _f(p, "speed", 17.0)
-	var flight := maxf(flat.length() / speed, 0.25)
-	_vy = 9.8 * flight * 0.5
-	_set_action(Pose.Anim.LEAP)
-	var b := _body()
-	if b != null and b is CharacterBody3D:
-		(b as CharacterBody3D).velocity.y = _vy
+func _enter_leap(c: GSNpcAiContext) -> void:
+	_native.call(&"enter_leap", c)
 
 
 func _tick_leap(_c: GSNpcAiContext) -> void:
@@ -253,19 +201,6 @@ func _set_action(anim: int) -> void:
 	var b := _body()
 	if b != null:
 		b.set(&"action", anim)
-
-
-func _dir_to_target() -> Vector3:
-	var to := target_position(npc.position())
-	var d := Vector3(to.x - npc.position().x, 0.0, to.z - npc.position().z)
-	if d.length() < 0.01:
-		return -(npc.node as Node3D).global_transform.basis.z
-	return d.normalized()
-
-
-func _face_target() -> void:
-	var d := _dir_to_target()
-	face(d)
 
 
 func _impulse_to(at: Vector3, strength: float) -> Vector3:
