@@ -179,6 +179,7 @@ func _aabb_of(n: Node) -> AABB:
 	return box
 
 
+# hot-script: rules runs when a figure or look is built or changes. Per-tick work here: WRITE IT IN RUST.
 func _index_bones() -> void:
 	var names := PackedStringArray()
 	var locals: Array[Transform3D] = []

@@ -11,6 +11,7 @@ enum Anim {
 }
 
 
+# hot-script: rules runs when a figure or look is built or changes. Per-tick work here: WRITE IT IN RUST.
 static func names() -> PackedStringArray:
 	var out := PackedStringArray()
 	for k in Anim.keys():

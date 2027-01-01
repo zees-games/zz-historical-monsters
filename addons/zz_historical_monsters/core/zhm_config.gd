@@ -26,6 +26,7 @@ var source: String = "defaults"
 ## The numbers a monster has with no yml at all. Every key here is a key an operator can set.
 ## Distances are metres, times seconds, damage is on the host's own scale (a survivor has about 100). A
 ## [code]windup[/code] is the telegraph: the effect lands at its end and range is rechecked then.
+# hot-script: rules runs when a figure or look is built or changes. Per-tick work here: WRITE IT IN RUST.
 static func defaults() -> Dictionary:
 	return {
 		"trex": {
@@ -197,6 +198,7 @@ static func load_config() -> ZhmConfig:
 
 ## One species' tree, always a Dictionary, with every default key present even when a yml file
 ## wrote half of it (a hand edit that deletes a number must not leave a hole).
+# hot-script: rules runs when a figure or look is built or changes. Per-tick work here: WRITE IT IN RUST.
 func species(id: StringName) -> Dictionary:
 	var base: Dictionary = defaults().get(String(id), {})
 	var got: Variant = data.get(String(id), {})
@@ -214,6 +216,7 @@ func get_num(id: StringName, path: String, fallback: float) -> float:
 	return float(node) if node is float or node is int else fallback
 
 
+# hot-script: rules runs when a figure or look is built or changes. Per-tick work here: WRITE IT IN RUST.
 static func _merged(base: Dictionary, over: Dictionary) -> Dictionary:
 	var out := base.duplicate(true)
 	for k in over:
