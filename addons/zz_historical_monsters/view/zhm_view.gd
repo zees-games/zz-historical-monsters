@@ -230,6 +230,7 @@ func bone_names() -> PackedStringArray:
 
 
 ## Advances the clip and the gait by [param delta] and poses the skeleton.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func step(delta: float) -> void:
 	if _native != null:
 		_native.call(&"step", anim, speed, variant, delta)
