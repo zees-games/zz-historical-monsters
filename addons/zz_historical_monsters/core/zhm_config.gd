@@ -12,6 +12,7 @@ const SPECIES := [&"trex", &"allosaurus", &"raptor", &"tiger", &"thylacine", &"b
 const ARCHETYPE := {&"allosaurus": &"trex", &"raptor": &"trex", &"thylacine": &"tiger"}
 
 
+# hot-script: rules set up once. Per-tick work here: WRITE IT IN RUST.
 static func archetype(species: StringName) -> StringName:
 	return ARCHETYPE.get(species, species)
 const ADDON_CONFIG_PATH := "res://addons/gs_core/core/gs_addon_config.gd"
