@@ -198,7 +198,7 @@ func _limb_lost(limb: StringName, info: Dictionary) -> void:
 		director.call(&"damage", npc.instance_id, npc.health + 1.0, &"decapitation")
 
 
-func _set_action(anim: int) -> void:
+func _set_action(anim: int) -> void:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	var b := _body()
 	if b != null:
 		b.set(&"action", anim)
@@ -235,7 +235,7 @@ func _status(victim: StringName, st: StringName, seconds: float) -> void:
 	_native.call(&"afflict", victim, st, seconds)
 
 
-func _npc_died(_by: StringName) -> void:
+func _npc_died(_by: StringName) -> void:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	_set_action(Pose.Anim.DEAD)
 	_bleeds.clear()
 	halt()
