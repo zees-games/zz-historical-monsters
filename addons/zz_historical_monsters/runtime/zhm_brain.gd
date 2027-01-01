@@ -179,6 +179,7 @@ func _tick_bleeds() -> void:
 	_native.call(&"tick_bleeds")
 
 
+# hot-script: rules runs once at load or setup: brain bind and state build. Per-tick work here: WRITE IT IN RUST.
 func _body() -> Node:
 	return npc.node if npc != null else null
 
