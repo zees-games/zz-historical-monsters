@@ -39,12 +39,12 @@ func _net_simulate(_tick: int, _delta: float) -> void:
 
 @warning_ignore("native_method_override")
 func _net_state_applied(_tick: int) -> void:
-	_draw()
+	call(&"_draw")
 
 
 @warning_ignore("native_method_override")
 func _net_interpolated(_tick: int) -> void:
-	_draw()
+	call(&"_draw")
 
 
 @warning_ignore("native_method_override")
