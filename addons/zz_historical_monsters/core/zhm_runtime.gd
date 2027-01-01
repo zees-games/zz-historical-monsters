@@ -61,7 +61,7 @@ func _ready() -> void:
 	if host == null:
 		host = Host.new(spawner)
 	spawner.set_meta(&"zhm_host", host)
-	GSLog.debug(CHANNEL, "monster runtime ready", {"config": config.source, "monsters": spawner.catalogue.size()})
+	GSLog.debug(CHANNEL, "monster runtime ready", {"config": config.source, "monsters": spawner.catalogue.kind_count()})
 
 
 ## Puts the monsters into a spawner the game already has, and tells them where to send damage.
